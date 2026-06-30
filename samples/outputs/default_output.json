@@ -1,0 +1,338 @@
+[
+  {
+    "candidate_id": "cand_0b93369ea659",
+    "full_name": "Jane Doe",
+    "emails": [
+      "jane.doe@gmail.com",
+      "jane@acme.io",
+      "jane@dev.io"
+    ],
+    "phones": [
+      "+14155550142"
+    ],
+    "location": {
+      "city": "San Francisco",
+      "region": "California",
+      "country": "US"
+    },
+    "links": {
+      "linkedin": null,
+      "github": "https://github.com/janedoe",
+      "portfolio": "https://jane.dev",
+      "other": []
+    },
+    "headline": "Senior Backend Engineer",
+    "years_experience": 8.0,
+    "skills": [
+      {
+        "name": "Python",
+        "confidence": 0.95,
+        "sources": [
+          "ats_json",
+          "github",
+          "resume"
+        ]
+      },
+      {
+        "name": "Kubernetes",
+        "confidence": 0.9,
+        "sources": [
+          "ats_json",
+          "resume"
+        ]
+      },
+      {
+        "name": "PostgreSQL",
+        "confidence": 0.9,
+        "sources": [
+          "ats_json",
+          "resume"
+        ]
+      },
+      {
+        "name": "JavaScript",
+        "confidence": 0.85,
+        "sources": [
+          "ats_json"
+        ]
+      },
+      {
+        "name": "Go",
+        "confidence": 0.758,
+        "sources": [
+          "github",
+          "resume"
+        ]
+      },
+      {
+        "name": "Shell",
+        "confidence": 0.708,
+        "sources": [
+          "github"
+        ]
+      },
+      {
+        "name": "Docker",
+        "confidence": 0.7,
+        "sources": [
+          "resume"
+        ]
+      },
+      {
+        "name": "REST APIs",
+        "confidence": 0.7,
+        "sources": [
+          "resume"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "company": "Acme Corp",
+        "title": "Senior Software Engineer",
+        "start": "2021-03",
+        "end": "present",
+        "summary": "Leads the data platform team."
+      },
+      {
+        "company": "Initech",
+        "title": "Software Engineer",
+        "start": "2018-03",
+        "end": "2021-02",
+        "summary": "Built internal billing services."
+      }
+    ],
+    "education": [
+      {
+        "institution": "UC Berkeley",
+        "degree": "B.S.",
+        "field": "Computer Science",
+        "end_year": 2017
+      }
+    ],
+    "provenance": [
+      {
+        "field": "full_name",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "headline",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "years_experience",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "location.city",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "location.region",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "location.country",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "links.github",
+        "source": "github",
+        "method": "api"
+      },
+      {
+        "field": "links.portfolio",
+        "source": "github",
+        "method": "api"
+      },
+      {
+        "field": "emails",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "emails",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "emails",
+        "source": "github",
+        "method": "api"
+      },
+      {
+        "field": "phones",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "skills",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "skills",
+        "source": "github",
+        "method": "inferred"
+      },
+      {
+        "field": "skills",
+        "source": "resume",
+        "method": "regex"
+      },
+      {
+        "field": "experience",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "experience",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "experience",
+        "source": "recruiter_notes",
+        "method": "inferred"
+      },
+      {
+        "field": "experience",
+        "source": "resume",
+        "method": "regex"
+      },
+      {
+        "field": "education",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "education",
+        "source": "resume",
+        "method": "regex"
+      }
+    ],
+    "overall_confidence": 0.913
+  },
+  {
+    "candidate_id": "cand_8a27c90545f1",
+    "full_name": "John Smith",
+    "emails": [
+      "john.smith@outlook.com"
+    ],
+    "phones": [
+      "+442079460958"
+    ],
+    "location": {
+      "city": "London",
+      "region": null,
+      "country": "GB"
+    },
+    "links": {
+      "linkedin": null,
+      "github": null,
+      "portfolio": null,
+      "other": []
+    },
+    "headline": "Data Engineer",
+    "years_experience": null,
+    "skills": [
+      {
+        "name": "Apache Spark",
+        "confidence": 0.85,
+        "sources": [
+          "ats_json"
+        ]
+      },
+      {
+        "name": "Python",
+        "confidence": 0.85,
+        "sources": [
+          "ats_json"
+        ]
+      },
+      {
+        "name": "SQL",
+        "confidence": 0.85,
+        "sources": [
+          "ats_json"
+        ]
+      }
+    ],
+    "experience": [
+      {
+        "company": "Globex",
+        "title": "Data Engineer",
+        "start": "2020-06",
+        "end": "present",
+        "summary": null
+      }
+    ],
+    "education": [
+      {
+        "institution": "Imperial College London",
+        "degree": "M.S.",
+        "field": "Data Science",
+        "end_year": 2019
+      }
+    ],
+    "provenance": [
+      {
+        "field": "full_name",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "headline",
+        "source": "recruiter_csv",
+        "method": "inferred"
+      },
+      {
+        "field": "location.city",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "location.country",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "emails",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "phones",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "skills",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "experience",
+        "source": "ats_json",
+        "method": "structured_field"
+      },
+      {
+        "field": "experience",
+        "source": "recruiter_csv",
+        "method": "structured_field"
+      },
+      {
+        "field": "education",
+        "source": "ats_json",
+        "method": "structured_field"
+      }
+    ],
+    "overall_confidence": 0.889
+  }
+]

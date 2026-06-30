@@ -1,0 +1,51 @@
+[
+  {
+    "candidate_full_name": "Jane A. Doe",
+    "contact": {
+      "email_addresses": ["jane.doe@gmail.com", "jane@acme.io"],
+      "phone_numbers": ["+1 415 555 0142"],
+      "location": "San Francisco, California, United States"
+    },
+    "headline": "Senior Backend Engineer",
+    "yoe": 8,
+    "skill_tags": ["Python", "JS", "k8s", "PostgreSQL"],
+    "work_history": [
+      {
+        "employer": "Acme Corp",
+        "role": "Senior Software Engineer",
+        "from": "2021-03",
+        "to": "present",
+        "description": "Leads the data platform team."
+      },
+      {
+        "employer": "Initech",
+        "role": "Software Engineer",
+        "from": "March 2018",
+        "to": "Feb 2021",
+        "description": "Built internal billing services."
+      }
+    ],
+    "schools": [
+      {
+        "school": "UC Berkeley",
+        "qualification": "B.S.",
+        "major": "Computer Science",
+        "graduation_year": "2017"
+      }
+    ],
+    "links": { "github": "https://github.com/janedoe" }
+  },
+  {
+    "applicant_name": "John Smith",
+    "email": "john.smith@outlook.com",
+    "phone": "+44 20 7946 0958",
+    "candidate_location": "London, United Kingdom",
+    "skillset": ["SQL", "Python", "Apache Spark"],
+    "employment": [
+      { "company": "Globex", "title": "Data Engineer", "started": "2020-06", "ended": "present" }
+    ],
+    "education": [
+      { "institution": "Imperial College London", "degree": "M.S.", "field": "Data Science", "year": 2019 }
+    ]
+  }
+]

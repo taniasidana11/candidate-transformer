@@ -1,0 +1,17 @@
+Jane Doe
+San Francisco, US
+jane.doe@gmail.com | (415) 555-0142
+https://github.com/janedoe | https://jane.dev
+
+Summary
+Backend engineer with 8+ years building data platforms and distributed systems.
+
+Skills
+Python, Go, Kubernetes, PostgreSQL, REST APIs, Docker
+
+Experience
+Senior Software Engineer at Acme Corp (2021-03 - present)
+Software Engineer at Initech (2018-03 - 2021-02)
+
+Education
+B.S. in Computer Science, UC Berkeley, 2017

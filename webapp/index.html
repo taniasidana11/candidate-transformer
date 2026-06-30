@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidate Transformer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222534;
+      --border: #2e3248;
+      --border-light: #3a3f5c;
+      --text: #e2e4f0;
+      --text-muted: #7b82a8;
+      --text-dim: #4a5070;
+      --accent: #6c8ef5;
+      --accent-light: #8aa4ff;
+      --accent-dim: #2d3b6e;
+      --green: #4ade80;
+      --green-dim: #1a3a28;
+      --amber: #fbbf24;
+      --amber-dim: #3a2e10;
+      --red: #f87171;
+      --red-dim: #3a1515;
+      --purple: #a78bfa;
+      --purple-dim: #2d1f5e;
+      --cyan: #22d3ee;
+      --pink: #f472b6;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ─────────────────────────────── */
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 340px;
+      min-width: 300px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 20px;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .main {
+      flex: 1;
+      padding: 32px;
+      overflow-x: hidden;
+    }
+
+    /* ── Brand ───────────────────────────────── */
+    .brand { padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .brand-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 700; color: #fff;
+    }
+    .brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-tagline { font-size: 11px; color: var(--text-muted); }
+
+    /* ── Section heading ─────────────────────── */
+    .section-label {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.8px; color: var(--text-muted); margin-bottom: 8px;
+    }
+
+    /* ── Drop zone ───────────────────────────── */
+    .drop-zone {
+      border: 2px dashed var(--border-light);
+      border-radius: var(--radius);
+      padding: 20px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface2);
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .drop-icon { font-size: 28px; margin-bottom: 8px; }
+    .drop-text { font-size: 12px; color: var(--text-muted); }
+    .drop-text strong { color: var(--text); }
+    .drop-hint { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+
+    #file-input { display: none; }
+
+    /* ── File list ───────────────────────────── */
+    .file-list { display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 7px 10px;
+      font-size: 11px;
+    }
+    .file-item-icon { font-size: 14px; flex-shrink: 0; }
+    .file-item-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .file-item-size { color: var(--text-dim); flex-shrink: 0; }
+    .file-remove {
+      cursor: pointer; color: var(--text-dim); font-size: 14px;
+      flex-shrink: 0; line-height: 1;
+      border: none; background: none; padding: 0;
+    }
+    .file-remove:hover { color: var(--red); }
+
+    /* ── Sample data ─────────────────────────── */
+    .sample-files { display: flex; flex-direction: column; gap: 4px; font-size: 11px; }
+    .sample-file { color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .sample-file::before { content: '·'; }
+    .use-samples-btn {
+      width: 100%; padding: 8px; background: var(--surface2);
+      border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+      color: var(--text-muted); font-size: 12px; cursor: pointer;
+      font-family: inherit; transition: all 0.15s; text-align: center;
+    }
+    .use-samples-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .use-samples-btn.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    /* ── Config selector ─────────────────────── */
+    .config-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .config-tab {
+      padding: 5px 10px; border-radius: var(--radius-sm);
+      background: var(--surface2); border: 1px solid var(--border);
+      font-size: 11px; cursor: pointer; color: var(--text-muted);
+      font-family: inherit; transition: all 0.15s;
+    }
+    .config-tab:hover { border-color: var(--accent); color: var(--text); }
+    .config-tab.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+
+    .config-editor {
+      margin-top: 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      background: #0a0c12; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px; width: 100%; min-height: 120px; color: var(--text);
+      resize: vertical; outline: none;
+    }
+    .config-editor:focus { border-color: var(--accent); }
+
+    /* ── Region input ───────────────────────── */
+    .input-row { display: flex; align-items: center; gap: 8px; }
+    .input-row label { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+    .text-input {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 6px 9px;
+      color: var(--text); font-size: 12px; font-family: inherit; outline: none;
+    }
+    .text-input:focus { border-color: var(--accent); }
+
+    /* ── Run button ──────────────────────────── */
+    .run-btn {
+      width: 100%; padding: 12px; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border: none; color: #fff; font-size: 14px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+      letter-spacing: 0.3px;
+    }
+    .run-btn:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 4px 16px rgba(108,142,245,0.35); }
+    .run-btn:active { transform: translateY(0); }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* ── Main area states ───────────────────── */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: calc(100vh - 120px); color: var(--text-muted); text-align: center; gap: 16px;
+    }
+    .empty-icon { font-size: 64px; opacity: 0.3; }
+    .empty-title { font-size: 20px; font-weight: 600; color: var(--text-dim); }
+    .empty-sub { font-size: 13px; max-width: 360px; line-height: 1.7; }
+
+    /* ── Spinner ─────────────────────────────── */
+    .loading {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: calc(100vh - 120px); gap: 20px;
+    }
+    .spinner {
+      width: 48px; height: 48px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 14px; color: var(--text-muted); }
+
+    /* ── Results header ──────────────────────── */
+    .results-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .results-title { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+    .results-meta { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    }
+    .badge-green { background: var(--green-dim); color: var(--green); border: 1px solid #1f5c38; }
+    .badge-amber { background: var(--amber-dim); color: var(--amber); border: 1px solid #5c3e10; }
+    .badge-red   { background: var(--red-dim);   color: var(--red);   border: 1px solid #5c1818; }
+    .badge-blue  { background: var(--accent-dim); color: var(--accent); border: 1px solid #2d3b6e; }
+    .badge-purple { background: var(--purple-dim); color: var(--purple); border: 1px solid #3d2880; }
+
+    /* ── Source log ──────────────────────────── */
+    .source-log {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 24px;
+    }
+    .source-log-title {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .source-log-items { display: flex; flex-direction: column; gap: 6px; }
+    .source-log-item {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    }
+    .source-log-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+    }
+    .source-log-name { flex: 1; color: var(--text); }
+    .source-log-type { color: var(--text-muted); }
+    .source-log-recs { color: var(--text-dim); }
+
+    /* ── Candidates grid ─────────────────────── */
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Candidate card ──────────────────────── */
+    .candidate-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .candidate-card:hover { border-color: var(--border-light); }
+
+    .card-header {
+      padding: 20px 20px 16px;
+      display: flex; gap: 14px; align-items: flex-start;
+      border-bottom: 1px solid var(--border);
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 700; color: #fff;
+    }
+    .card-header-info { flex: 1; }
+    .candidate-name { font-size: 18px; font-weight: 700; letter-spacing: -0.4px; }
+    .candidate-headline { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .candidate-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    .meta-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; color: var(--text-muted);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 3px 9px;
+    }
+    .meta-chip a { color: var(--accent-light); text-decoration: none; }
+    .meta-chip a:hover { text-decoration: underline; }
+
+    .confidence-ring {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 3px; flex-shrink: 0;
+    }
+    .ring-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); }
+    .ring-value { font-size: 18px; font-weight: 700; }
+
+    .card-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── Card section ────────────────────────── */
+    .card-section {}
+    .card-section-title {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.7px; color: var(--text-dim); margin-bottom: 8px;
+    }
+
+    /* Contact */
+    .contact-list { display: flex; flex-direction: column; gap: 5px; }
+    .contact-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .contact-icon { font-size: 13px; width: 18px; text-align: center; flex-shrink: 0; }
+    .contact-val { color: var(--text); }
+    .contact-val a { color: var(--accent-light); text-decoration: none; }
+    .contact-val a:hover { text-decoration: underline; }
+
+    /* Skills */
+    .skills-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 500;
+      background: var(--surface2); border: 1px solid var(--border);
+      cursor: default;
+    }
+    .skill-conf {
+      display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+    }
+    .conf-high  { background: var(--green); }
+    .conf-mid   { background: var(--amber); }
+    .conf-low   { background: var(--red); }
+    .skill-conf-text { font-size: 9px; color: var(--text-dim); }
+
+    /* Experience */
+    .exp-list { display: flex; flex-direction: column; gap: 12px; }
+    .exp-item { display: flex; gap: 12px; }
+    .exp-timeline {
+      display: flex; flex-direction: column; align-items: center; flex-shrink: 0;
+      padding-top: 3px;
+    }
+    .exp-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--accent); flex-shrink: 0;
+    }
+    .exp-line {
+      width: 1px; flex: 1; background: var(--border); margin-top: 4px; min-height: 20px;
+    }
+    .exp-content {}
+    .exp-title { font-size: 13px; font-weight: 600; }
+    .exp-company { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+    .exp-dates { font-size: 10px; color: var(--text-dim); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+    .exp-summary { font-size: 11px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+    /* Education */
+    .edu-list { display: flex; flex-direction: column; gap: 8px; }
+    .edu-item { font-size: 12px; }
+    .edu-degree { font-weight: 600; }
+    .edu-inst { color: var(--text-muted); margin-top: 1px; }
+    .edu-year { font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+    /* Provenance */
+    .provenance-toggle {
+      background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text-muted); font-size: 11px; cursor: pointer;
+      padding: 6px 12px; font-family: inherit; transition: all 0.15s; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .provenance-toggle:hover { border-color: var(--border-light); color: var(--text); }
+    .prov-arrow { transition: transform 0.2s; }
+    .prov-arrow.open { transform: rotate(180deg); }
+
+    .provenance-panel {
+      display: none; margin-top: 8px;
+      background: #0a0c12; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .provenance-panel.open { display: block; }
+    .prov-table { width: 100%; border-collapse: collapse; font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+    .prov-table th {
+      text-align: left; padding: 6px 10px; color: var(--text-dim);
+      border-bottom: 1px solid var(--border); font-weight: 500; text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .prov-table td { padding: 5px 10px; color: var(--text-muted); border-bottom: 1px solid #1a1d27; }
+    .prov-table tr:last-child td { border-bottom: none; }
+    .prov-field { color: var(--accent); }
+    .prov-source { color: var(--text); }
+
+    /* Projected output */
+    .projected-toggle {
+      background: none; border: 1px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text-muted); font-size: 11px; cursor: pointer;
+      padding: 6px 12px; font-family: inherit; transition: all 0.15s; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .projected-toggle:hover { border-color: var(--border-light); color: var(--text); }
+    .projected-panel {
+      display: none; margin-top: 8px; background: #0a0c12; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); padding: 12px;
+    }
+    .projected-panel.open { display: block; }
+    .projected-json {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      color: var(--text); white-space: pre-wrap; word-break: break-all;
+      line-height: 1.6;
+    }
+
+    /* ── Error ───────────────────────────────── */
+    .error-banner {
+      background: var(--red-dim); border: 1px solid #5c1818;
+      border-radius: var(--radius); padding: 14px 16px;
+      color: var(--red); font-size: 13px; margin-bottom: 20px;
+    }
+
+    /* ── Scrollbar ───────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+    /* ── Responsive ──────────────────────────── */
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .candidates-grid { grid-template-columns: 1fr; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon">CT</div>
+        <div>
+          <div class="brand-name">Candidate Transformer</div>
+        </div>
+      </div>
+      <div class="brand-tagline">Multi-source · Normalized · Provenance-tracked</div>
+    </div>
+
+    <!-- File upload -->
+    <div>
+      <div class="section-label">Input Files</div>
+      <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+        <div class="drop-icon">📂</div>
+        <div class="drop-text"><strong>Drop files here</strong> or click to browse</div>
+        <div class="drop-hint">.csv · .json · .txt · .pdf · .docx</div>
+      </div>
+      <input type="file" id="file-input" multiple accept=".csv,.json,.txt,.pdf,.docx" />
+      <div class="file-list" id="file-list" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Sample data -->
+    <div>
+      <div class="section-label">Or use sample data</div>
+      <button class="use-samples-btn" id="use-samples-btn" onclick="toggleSamples()">
+        Load sample inputs (Jane Doe + John Smith)
+      </button>
+      <div class="sample-files" id="sample-files" style="margin-top:8px; display:none;"></div>
+    </div>
+
+    <!-- Config -->
+    <div>
+      <div class="section-label">Output Config</div>
+      <div class="config-tabs">
+        <button class="config-tab active" onclick="selectConfig('default', this)">Default</button>
+        <button class="config-tab" onclick="selectConfig('compact', this)">Compact</button>
+        <button class="config-tab" onclick="selectConfig('contact_card', this)">Contact Card</button>
+        <button class="config-tab" onclick="selectConfig('custom', this)">Custom</button>
+      </div>
+      <textarea class="config-editor" id="config-editor" placeholder='{&#10;  "fields": [...],&#10;  "include_confidence": true&#10;}' style="display:none; margin-top:8px;"></textarea>
+    </div>
+
+    <!-- Region -->
+    <div>
+      <div class="section-label">Options</div>
+      <div class="input-row">
+        <label for="region-input">Default region</label>
+        <input class="text-input" id="region-input" value="US" maxlength="4" style="max-width:60px;" />
+      </div>
+    </div>
+
+    <!-- Run -->
+    <button class="run-btn" id="run-btn" onclick="runPipeline()">
+      ▶&nbsp; Run Pipeline
+    </button>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────── -->
+  <main class="main" id="main">
+    <div class="empty-state" id="empty-state">
+      <div class="empty-icon">🔬</div>
+      <div class="empty-title">No profiles yet</div>
+      <div class="empty-sub">
+        Upload candidate files (CSV, JSON, TXT) or click <strong>Load sample inputs</strong>,
+        then hit <strong>Run Pipeline</strong> to merge, normalize, and deduplicate profiles.
+      </div>
+    </div>
+    <div class="loading hidden" id="loading">
+      <div class="spinner"></div>
+      <div class="loading-text">Running pipeline…</div>
+    </div>
+    <div id="results" class="hidden"></div>
+  </main>
+
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────
+let uploadedFiles = [];
+let useSamples = false;
+let selectedConfig = 'default';
+let sampleConfigs = {};
+
+// ── Init ───────────────────────────────────────────────────
+(async function init() {
+  try {
+    const [cfgRes, sampRes] = await Promise.all([
+      fetch('/api/sample-configs'),
+      fetch('/api/sample-inputs')
+    ]);
+    sampleConfigs = await cfgRes.json();
+    const sampleInputs = await sampRes.json();
+    const el = document.getElementById('sample-files');
+    el.innerHTML = sampleInputs.map(f =>
+      `<div class="sample-file">${f.name} <span style="color:var(--text-dim)">(${fmt(f.size)})</span></div>`
+    ).join('');
+  } catch(e) { console.warn('Init fetch failed', e); }
+})();
+
+function fmt(bytes) {
+  if (bytes < 1024) return bytes + 'B';
+  return (bytes/1024).toFixed(1) + ' KB';
+}
+
+// ── File upload ────────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  addFiles([...e.dataTransfer.files]);
+});
+fileInput.addEventListener('change', () => {
+  addFiles([...fileInput.files]);
+  fileInput.value = '';
+});
+
+function addFiles(files) {
+  for (const f of files) {
+    if (!uploadedFiles.find(u => u.name === f.name)) uploadedFiles.push(f);
+  }
+  if (uploadedFiles.length) {
+    useSamples = false;
+    document.getElementById('use-samples-btn').classList.remove('active');
+    document.getElementById('sample-files').style.display = 'none';
+  }
+  renderFileList();
+}
+
+function removeFile(idx) {
+  uploadedFiles.splice(idx, 1);
+  renderFileList();
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  el.innerHTML = uploadedFiles.map((f, i) => `
+    <div class="file-item">
+      <span class="file-item-icon">${fileIcon(f.name)}</span>
+      <span class="file-item-name" title="${f.name}">${f.name}</span>
+      <span class="file-item-size">${fmt(f.size)}</span>
+      <button class="file-remove" onclick="removeFile(${i})">✕</button>
+    </div>
+  `).join('');
+}
+
+function fileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  return { csv: '📊', json: '{}', txt: '📄', pdf: '📕', docx: '📝' }[ext] || '📎';
+}
+
+// ── Sample data ────────────────────────────────────────────
+function toggleSamples() {
+  useSamples = !useSamples;
+  const btn = document.getElementById('use-samples-btn');
+  const el = document.getElementById('sample-files');
+  if (useSamples) {
+    uploadedFiles = [];
+    renderFileList();
+    btn.classList.add('active');
+    btn.textContent = '✓ Using sample inputs';
+    el.style.display = 'flex';
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = 'Load sample inputs (Jane Doe + John Smith)';
+    el.style.display = 'none';
+  }
+}
+
+// ── Config ─────────────────────────────────────────────────
+function selectConfig(name, btn) {
+  selectedConfig = name;
+  document.querySelectorAll('.config-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const editor = document.getElementById('config-editor');
+  if (name === 'custom') {
+    editor.style.display = 'block';
+  } else {
+    editor.style.display = 'none';
+    if (name !== 'default' && sampleConfigs[name]) {
+      editor.value = JSON.stringify(sampleConfigs[name], null, 2);
+    }
+  }
+}
+
+function getConfigJson() {
+  if (selectedConfig === 'default') return '';
+  if (selectedConfig === 'custom') return document.getElementById('config-editor').value;
+  const cfg = sampleConfigs[selectedConfig];
+  return cfg ? JSON.stringify(cfg) : '';
+}
+
+// ── Run ────────────────────────────────────────────────────
+async function runPipeline() {
+  if (!useSamples && uploadedFiles.length === 0) {
+    alert('Please upload files or click "Load sample inputs".');
+    return;
+  }
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Running…';
+
+  show('loading');
+
+  try {
+    const fd = new FormData();
+    fd.append('use_samples', useSamples ? 'true' : 'false');
+    fd.append('region', document.getElementById('region-input').value || 'US');
+    const cfgJson = getConfigJson();
+    if (cfgJson) fd.append('config_json', cfgJson);
+    if (!useSamples) uploadedFiles.forEach(f => fd.append('files', f));
+
+    const resp = await fetch('/api/run', { method: 'POST', body: fd });
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      renderError(data.detail || JSON.stringify(data));
+    } else {
+      renderResults(data);
+    }
+  } catch (e) {
+    renderError('Network error: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '▶  Run Pipeline';
+  }
+}
+
+function show(id) {
+  ['empty-state', 'loading', 'results'].forEach(i =>
+    document.getElementById(i).classList.toggle('hidden', i !== id)
+  );
+}
+
+// ── Render results ─────────────────────────────────────────
+function renderResults(data) {
+  show('results');
+  const el = document.getElementById('results');
+  const { profiles, projected, validation, source_log, all_valid } = data;
+
+  const validCount = validation.filter(v => v.valid).length;
+  const confAvg = profiles.length
+    ? (profiles.reduce((s,p) => s + p.overall_confidence, 0) / profiles.length * 100).toFixed(0)
+    : 0;
+
+  el.innerHTML = `
+    <div class="results-header">
+      <div>
+        <div class="results-title">${profiles.length} Candidate Profile${profiles.length !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="results-meta">
+        <span class="badge badge-blue">⚡ ${source_log.filter(s=>s.ok).length}/${source_log.length} sources</span>
+        <span class="badge ${all_valid ? 'badge-green' : 'badge-amber'}">${validCount}/${profiles.length} valid</span>
+        <span class="badge badge-purple">⊘ avg ${confAvg}% confidence</span>
+      </div>
+    </div>
+    ${renderSourceLog(source_log)}
+    <div class="candidates-grid">
+      ${profiles.map((p, i) => renderCard(p, projected[i], validation[i])).join('')}
+    </div>
+  `;
+}
+
+function renderError(msg) {
+  show('results');
+  document.getElementById('results').innerHTML =
+    `<div class="error-banner">⚠ Pipeline error: ${msg}</div>`;
+}
+
+function renderSourceLog(log) {
+  if (!log || !log.length) return '';
+  const items = log.map(s => `
+    <div class="source-log-item">
+      <span class="source-log-dot" style="background:${s.ok ? 'var(--green)' : 'var(--red)'}"></span>
+      <span class="source-log-name">${s.path.split('/').pop()}</span>
+      <span class="source-log-type">${s.type}</span>
+      <span class="source-log-recs">${s.records} record${s.records !== 1 ? 's' : ''}</span>
+    </div>
+  `).join('');
+  return `
+    <div class="source-log">
+      <div class="source-log-title">Source Log</div>
+      <div class="source-log-items">${items}</div>
+    </div>
+  `;
+}
+
+// ── Candidate card ─────────────────────────────────────────
+const AVATAR_COLORS = [
+  ['#6c8ef5','#a78bfa'], ['#22d3ee','#6c8ef5'], ['#4ade80','#22d3ee'],
+  ['#f472b6','#a78bfa'], ['#fbbf24','#f472b6'],
+];
+
+function renderCard(p, proj, val) {
+  const idx = Math.abs(hashStr(p.candidate_id)) % AVATAR_COLORS.length;
+  const [c1, c2] = AVATAR_COLORS[idx];
+  const initials = (p.full_name || '?').split(' ').map(w => w[0]).slice(0,2).join('');
+  const conf = Math.round((p.overall_confidence || 0) * 100);
+  const confColor = conf >= 85 ? 'var(--green)' : conf >= 70 ? 'var(--amber)' : 'var(--red)';
+  const cardId = 'card-' + p.candidate_id;
+
+  const locationStr = [p.location?.city, p.location?.region, p.location?.country].filter(Boolean).join(', ');
+
+  return `
+    <div class="candidate-card" id="${cardId}">
+      <div class="card-header">
+        <div class="avatar" style="background:linear-gradient(135deg,${c1},${c2})">${initials}</div>
+        <div class="card-header-info">
+          <div class="candidate-name">${esc(p.full_name || 'Unknown')}</div>
+          ${p.headline ? `<div class="candidate-headline">${esc(p.headline)}</div>` : ''}
+          <div class="candidate-meta">
+            ${locationStr ? `<span class="meta-chip">📍 ${esc(locationStr)}</span>` : ''}
+            ${p.years_experience != null ? `<span class="meta-chip">⏱ ${p.years_experience}y exp</span>` : ''}
+            ${p.links?.github ? `<span class="meta-chip">🐙 <a href="${esc(p.links.github)}" target="_blank">GitHub</a></span>` : ''}
+            ${p.links?.portfolio ? `<span class="meta-chip">🌐 <a href="${esc(p.links.portfolio)}" target="_blank">Portfolio</a></span>` : ''}
+            ${val && !val.valid ? `<span class="badge badge-red" style="font-size:10px;">⚠ invalid</span>` : ''}
+          </div>
+        </div>
+        <div class="confidence-ring">
+          <div class="ring-label">Confidence</div>
+          <div class="ring-value" style="color:${confColor}">${conf}%</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        ${renderContact(p)}
+        ${p.skills?.length ? renderSkills(p.skills) : ''}
+        ${p.experience?.length ? renderExperience(p.experience) : ''}
+        ${p.education?.length ? renderEducation(p.education) : ''}
+        ${p.provenance?.length ? renderProvenance(p.provenance, p.candidate_id) : ''}
+        ${proj ? renderProjected(proj, p.candidate_id) : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderContact(p) {
+  const rows = [];
+  if (p.emails?.length) rows.push(`<div class="contact-row"><span class="contact-icon">✉</span><span class="contact-val">${p.emails.map(esc).join(' · ')}</span></div>`);
+  if (p.phones?.length) rows.push(`<div class="contact-row"><span class="contact-icon">📞</span><span class="contact-val">${p.phones.map(esc).join(' · ')}</span></div>`);
+  if (p.links?.linkedin) rows.push(`<div class="contact-row"><span class="contact-icon">🔗</span><span class="contact-val"><a href="${esc(p.links.linkedin)}" target="_blank">${esc(p.links.linkedin)}</a></span></div>`);
+  if (!rows.length) return '';
+  return `<div class="card-section"><div class="card-section-title">Contact</div><div class="contact-list">${rows.join('')}</div></div>`;
+}
+
+function renderSkills(skills) {
+  const tags = skills.map(s => {
+    const conf = s.confidence || 0;
+    const cls = conf >= 0.85 ? 'conf-high' : conf >= 0.70 ? 'conf-mid' : 'conf-low';
+    const tip = `${(conf*100).toFixed(0)}% · ${(s.sources||[]).join(', ')}`;
+    return `<span class="skill-tag" title="${tip}">
+      <span class="skill-conf ${cls}"></span>${esc(s.name)}<span class="skill-conf-text">${(conf*100).toFixed(0)}%</span>
+    </span>`;
+  }).join('');
+  return `<div class="card-section"><div class="card-section-title">Skills (${skills.length})</div><div class="skills-list">${tags}</div></div>`;
+}
+
+function renderExperience(exp) {
+  const items = exp.map((e, i) => `
+    <div class="exp-item">
+      <div class="exp-timeline">
+        <div class="exp-dot"></div>
+        ${i < exp.length - 1 ? '<div class="exp-line"></div>' : ''}
+      </div>
+      <div class="exp-content">
+        <div class="exp-title">${esc(e.title || '—')}</div>
+        <div class="exp-company">${esc(e.company || '')}</div>
+        <div class="exp-dates">${e.start || '?'} → ${e.end || '?'}</div>
+        ${e.summary ? `<div class="exp-summary">${esc(e.summary)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+  return `<div class="card-section"><div class="card-section-title">Experience</div><div class="exp-list">${items}</div></div>`;
+}
+
+function renderEducation(edu) {
+  const items = edu.map(e => `
+    <div class="edu-item">
+      <div class="edu-degree">${esc([e.degree, e.field].filter(Boolean).join(' · '))}</div>
+      <div class="edu-inst">${esc(e.institution || '')}</div>
+      ${e.end_year ? `<div class="edu-year">Graduated ${e.end_year}</div>` : ''}
+    </div>
+  `).join('');
+  return `<div class="card-section"><div class="card-section-title">Education</div><div class="edu-list">${items}</div></div>`;
+}
+
+function renderProvenance(prov, cid) {
+  const pid = 'prov-' + cid;
+  const rows = prov.map(p => `
+    <tr>
+      <td class="prov-field">${esc(p.field)}</td>
+      <td class="prov-source">${esc(p.source)}</td>
+      <td>${esc(p.method)}</td>
+    </tr>
+  `).join('');
+  return `
+    <div class="card-section">
+      <button class="provenance-toggle" onclick="togglePanel('${pid}', this)">
+        <span>Provenance (${prov.length} entries)</span>
+        <span class="prov-arrow" id="${pid}-arrow">▾</span>
+      </button>
+      <div class="provenance-panel" id="${pid}">
+        <table class="prov-table">
+          <thead><tr><th>Field</th><th>Source</th><th>Method</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderProjected(proj, cid) {
+  const pid = 'proj-' + cid;
+  const json = JSON.stringify(proj, null, 2);
+  return `
+    <div class="card-section">
+      <button class="projected-toggle" onclick="togglePanel('${pid}', this)">
+        <span>Projected output (config view)</span>
+        <span class="prov-arrow" id="${pid}-arrow">▾</span>
+      </button>
+      <div class="projected-panel" id="${pid}">
+        <pre class="projected-json">${esc(json)}</pre>
+      </div>
+    </div>
+  `;
+}
+
+function togglePanel(id, btn) {
+  const panel = document.getElementById(id);
+  const arrow = document.getElementById(id + '-arrow');
+  panel.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ── Utils ──────────────────────────────────────────────────
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = Math.imul(31, h) + s.charCodeAt(i) | 0;
+  return h;
+}
+</script>
+</body>
+</html>

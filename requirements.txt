@@ -1,0 +1,7 @@
+# Core engine: standard library only — no required dependencies.
+#
+# Optional extras (only for parsing real PDF/DOCX resumes):
+#   pip install -e ".[resume]"
+#
+# Dev/test:
+#   pip install -e ".[dev]"     # pytest

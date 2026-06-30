@@ -1,0 +1,36 @@
+[
+  {
+    "name": "Jane Doe",
+    "email": "jane.doe@gmail.com",
+    "phone": "+14155550142",
+    "github": "https://github.com/janedoe",
+    "location": {
+      "city": "San Francisco",
+      "country": "US"
+    },
+    "top_skills": [
+      "Python",
+      "Kubernetes",
+      "PostgreSQL",
+      "JavaScript",
+      "Go",
+      "Shell",
+      "Docker",
+      "REST APIs"
+    ]
+  },
+  {
+    "name": "John Smith",
+    "email": "john.smith@outlook.com",
+    "phone": "+442079460958",
+    "location": {
+      "city": "London",
+      "country": "GB"
+    },
+    "top_skills": [
+      "Apache Spark",
+      "Python",
+      "SQL"
+    ]
+  }
+]

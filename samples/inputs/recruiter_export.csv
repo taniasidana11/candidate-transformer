@@ -1,0 +1,4 @@
+name,email,phone,current_company,title,location
+Jane Doe,jane.doe@gmail.com,(415) 555-0142,Acme Corp,Senior Software Engineer,"San Francisco, US"
+John Smith,john.smith@outlook.com,+44 20 7946 0958,Globex,Data Engineer,"London, UK"
+,malformed-row-no-name,,,,

@@ -1,0 +1,29 @@
+[
+  {
+    "full_name": "Jane Doe",
+    "primary_email": "jane.doe@gmail.com",
+    "phone": "+14155550142",
+    "skills": [
+      "Python",
+      "Kubernetes",
+      "PostgreSQL",
+      "JavaScript",
+      "Go",
+      "Shell",
+      "Docker",
+      "REST APIs"
+    ],
+    "overall_confidence": 0.913
+  },
+  {
+    "full_name": "John Smith",
+    "primary_email": "john.smith@outlook.com",
+    "phone": "+442079460958",
+    "skills": [
+      "Apache Spark",
+      "Python",
+      "SQL"
+    ],
+    "overall_confidence": 0.889
+  }
+]

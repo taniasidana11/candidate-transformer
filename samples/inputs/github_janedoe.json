@@ -1,0 +1,16 @@
+{
+  "login": "janedoe",
+  "name": "Jane Doe",
+  "bio": "Backend engineer who loves Go and distributed systems.",
+  "blog": "https://jane.dev",
+  "html_url": "https://github.com/janedoe",
+  "location": "San Francisco, US",
+  "email": "jane@dev.io",
+  "public_repos": 4,
+  "repos": [
+    { "name": "ratelimiter", "languages": ["Go", "Shell"] },
+    { "name": "feature-store", "languages": ["Python", "Go"] },
+    { "name": "etl-tools", "languages": ["Python"] },
+    { "name": "dotfiles", "languages": ["Shell"] }
+  ]
+}

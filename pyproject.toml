@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "candidate-transformer"
+version = "1.0.0"
+description = "Multi-source candidate data transformer: messy inputs -> one canonical profile with provenance and confidence."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Tania" }]
+dependencies = []  # core runs on the standard library only
+
+[project.optional-dependencies]
+# Only needed to parse real PDF / DOCX resumes. Plain-text resumes need nothing.
+resume = ["pdfminer.six>=20221105", "python-docx>=0.8.11"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+candidate-transformer = "candidate_transformer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
